@@ -222,7 +222,9 @@
       !redirect.showIntermediatePage &&
       !redirect.useCustomPage
     ) {
-      throw svelteRedirect(302, redirect.targetUrl);
+      // SvelteKit 3 refuses external targets unless the call says so; isSafeTargetUrl already allowed only http(s).
+      const external = !redirect.targetUrl.startsWith('/');
+      throw svelteRedirect(302, redirect.targetUrl, external ? { external: true } : undefined);
     }
 
     return { data: { redirect } };
